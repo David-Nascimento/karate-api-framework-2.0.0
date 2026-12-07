@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>com.davidnascimento.qa</groupId>
+  <artifactId>karate-api-framework</artifactId>
+  <version>2.0.0</version>
+  <packaging>jar</packaging>
+
+  <name>Karate API Framework</name>
+  <description>Framework de testes de API com Karate: estrutura de referência para times de QA.</description>
+
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <maven.compiler.release>17</maven.compiler.release>
+
+    <!-- Versões (todas num lugar só) -->
+    <karate.version>1.5.2</karate.version>
+    <junit.version>5.11.4</junit.version>
+    <maven.compiler.plugin.version>3.13.0</maven.compiler.plugin.version>
+    <maven.surefire.plugin.version>3.5.2</maven.surefire.plugin.version>
+    <maven.enforcer.plugin.version>3.5.0</maven.enforcer.plugin.version>
+
+    <!-- Parâmetros de execução: sobrescreva na linha de comando com -D (ex.: -Dkarate.env=hml)
+         ou use os profiles de ambiente (-Pdes, -Phml) e de seleção (-Psmoke...). -->
+    <karate.env>des</karate.env>
+    <karate.threads>2</karate.threads>
+    <karate.options>--tags ~@wip --tags ~@defeito-conhecido</karate.options>
+  </properties>
+
+  <dependencies>
+    <dependency>
+      <groupId>io.karatelabs</groupId>
+      <artifactId>karate-junit5</artifactId>
+      <version>${karate.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>${junit.version}</version>
+      <scope>test</scope>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <!-- Garante Java 17+ e Maven 3.8+ antes de qualquer execução -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-enforcer-plugin</artifactId>
+        <version>${maven.enforcer.plugin.version}</version>
+        <executions>
+          <execution>
+            <id>enforce-versions</id>
+            <goals>
+              <goal>enforce</goal>
+            </goals>
+            <configuration>
+              <rules>
+                <requireJavaVersion>
+                  <version>[17,)</version>
+                </requireJavaVersion>
+                <requireMavenVersion>
+                  <version>[3.8,)</version>
+                </requireMavenVersion>
+              </rules>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>${maven.compiler.plugin.version}</version>
+        <configuration>
+          <release>${maven.compiler.release}</release>
+        </configuration>
+      </plugin>
+
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>${maven.surefire.plugin.version}</version>
+        <configuration>
+          <!-- Repassa os parâmetros ao JVM dos testes -->
+          <systemPropertyVariables>
+            <karate.env>${karate.env}</karate.env>
+            <karate.threads>${karate.threads}</karate.threads>
+            <karate.options>${karate.options}</karate.options>
+          </systemPropertyVariables>
+          <!-- Os arquivos .env e .env.<ambiente> são procurados nesta pasta (raiz do projeto) -->
+          <workingDirectory>${project.basedir}</workingDirectory>
+          <trimStackTrace>false</trimStackTrace>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+
+  <!-- Atalhos combináveis: mvn test -Phml,smoke -->
+  <profiles>
+    <!-- Ambientes -->
+    <profile>
+      <id>des</id>
+      <properties>
+        <karate.env>des</karate.env>
+      </properties>
+    </profile>
+    <profile>
+      <id>hml</id>
+      <properties>
+        <karate.env>hml</karate.env>
+      </properties>
+    </profile>
+    <profile>
+      <id>local</id>
+      <properties>
+        <karate.env>local</karate.env>
+      </properties>
+    </profile>
+
+    <!-- Seleção de testes -->
+    <profile>
+      <id>smoke</id>
+      <properties>
+        <karate.options>--tags @smoke --tags ~@wip --tags ~@defeito-conhecido</karate.options>
+      </properties>
+    </profile>
+    <profile>
+      <id>regression</id>
+      <properties>
+        <karate.options>--tags @regression --tags ~@wip --tags ~@defeito-conhecido</karate.options>
+      </properties>
+    </profile>
+    <profile>
+      <id>e2e</id>
+      <properties>
+        <karate.options>--tags @e2e --tags ~@wip --tags ~@defeito-conhecido</karate.options>
+      </properties>
+    </profile>
+  </profiles>
+</project>

@@ -1,0 +1,68 @@
+name: Testes de API
+
+# Disparo manual. Para rodar a cada push/PR (contra o ServeRest local), adicione:
+#   push:
+#     branches: [main]
+#   pull_request:
+# Para um smoke noturno em HML, adicione:
+#   schedule:
+#     - cron: "0 9 * * 1-5"   # 06h em Brasília, dias úteis
+on:
+  workflow_dispatch:
+    inputs:
+      ambiente:
+        description: "Ambiente: local (sobe o ServeRest no job), des ou hml"
+        type: choice
+        options: [local, des, hml]
+        default: local
+      tags:
+        description: "Filtro de tags do Karate (ex.: @smoke)"
+        default: "~@wip --tags ~@defeito-conhecido"
+      threads:
+        description: "Threads em paralelo"
+        default: "4"
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Cada ambiente é um "Environment" do GitHub (Settings > Environments), com seus próprios
+    # segredos e variáveis. Em HML, cadastre:
+    #   Variables: KARATE_BASE_URL     Secrets: QA_ADMIN_EMAIL, QA_ADMIN_PASSWORD
+    environment: ${{ inputs.ambiente || 'local' }}
+    env:
+      KARATE_BASE_URL: ${{ vars.KARATE_BASE_URL }}
+      KARATE_SLA_MS: ${{ vars.KARATE_SLA_MS }}
+      QA_ADMIN_EMAIL: ${{ secrets.QA_ADMIN_EMAIL }}
+      QA_ADMIN_PASSWORD: ${{ secrets.QA_ADMIN_PASSWORD }}
+    services:
+      serverest:
+        image: paulogoncalvesbh/serverest:latest
+        ports:
+          - 3000:3000
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+
+      - name: Executar testes (${{ inputs.ambiente || 'local' }})
+        run: >
+          mvn -B test
+          -Dkarate.env=${{ inputs.ambiente || 'local' }}
+          -Dkarate.threads=${{ inputs.threads || '4' }}
+          -Dkarate.options="--tags ${{ inputs.tags || '~@wip --tags ~@defeito-conhecido' }}"
+
+      - name: Publicar relatórios
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorios-karate-${{ inputs.ambiente || 'local' }}
+          path: target/karate-reports/
+          if-no-files-found: ignore

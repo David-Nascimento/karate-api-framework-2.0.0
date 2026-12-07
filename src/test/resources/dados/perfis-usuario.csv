@@ -1,0 +1,3 @@
+perfil,administrador,statusCadastroProduto
+administrador,true,201
+cliente,false,403

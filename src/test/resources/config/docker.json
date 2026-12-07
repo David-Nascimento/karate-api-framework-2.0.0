@@ -1,0 +1,10 @@
+{
+  "descricao": "Docker: suíte e ServeRest na mesma rede do docker compose.",
+  "baseUrl": "http://serverest:3000",
+  "connectTimeout": 5000,
+  "readTimeout": 10000,
+  "slaMs": 1000,
+  "retry": { "count": 3, "interval": 500 },
+  "sslInsecure": false,
+  "credenciaisObrigatorias": false
+}

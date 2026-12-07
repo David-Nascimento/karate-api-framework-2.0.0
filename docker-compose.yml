@@ -1,0 +1,29 @@
+# API alvo (ServeRest) e a suíte de testes, isoladas numa rede própria.
+#
+#   Só a API local (para rodar os testes na sua máquina com -Dkarate.env=local):
+#     docker compose up -d serverest
+#
+#   API + suíte completa no container:
+#     docker compose --profile testes up --build --abort-on-container-exit --exit-code-from testes
+services:
+  serverest:
+    image: paulogoncalvesbh/serverest:latest
+    ports:
+      - "3000:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3000/usuarios',r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  testes:
+    profiles: ["testes"]
+    build: .
+    depends_on:
+      serverest:
+        condition: service_healthy
+    environment:
+      KARATE_ENV: docker
+      KARATE_OPTIONS: "--tags ~@wip --tags ~@defeito-conhecido"
+    volumes:
+      - ./target:/app/target

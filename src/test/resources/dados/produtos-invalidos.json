@@ -1,0 +1,8 @@
+[
+  { "caso": "preço zero (limite inferior)",   "campo": "preco",      "valor": 0,     "mensagem": "preco deve ser um número positivo" },
+  { "caso": "preço negativo",                 "campo": "preco",      "valor": -1,    "mensagem": "preco deve ser um número positivo" },
+  { "caso": "preço decimal",                  "campo": "preco",      "valor": 1.5,   "mensagem": "preco deve ser um inteiro" },
+  { "caso": "preço como texto",               "campo": "preco",      "valor": "abc", "mensagem": "preco deve ser um número" },
+  { "caso": "quantidade negativa",            "campo": "quantidade", "valor": -1,    "mensagem": "quantidade deve ser maior ou igual a 0" },
+  { "caso": "nome vazio",                     "campo": "nome",       "valor": "",    "mensagem": "nome não pode ficar em branco" }
+]

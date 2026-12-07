@@ -1,0 +1,10 @@
+{
+  "descricao": "Desenvolvimento (DES): API pública do ServeRest. Livre para criar e apagar dados.",
+  "baseUrl": "https://serverest.dev",
+  "connectTimeout": 10000,
+  "readTimeout": 20000,
+  "slaMs": 3000,
+  "retry": { "count": 3, "interval": 1000 },
+  "sslInsecure": false,
+  "credenciaisObrigatorias": false
+}

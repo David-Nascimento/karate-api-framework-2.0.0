@@ -1,0 +1,10 @@
+{
+  "descricao": "Homologação (HML): URL e credenciais vêm só de variáveis de ambiente. Cenários @envnot=hml não rodam aqui.",
+  "baseUrl": null,
+  "connectTimeout": 10000,
+  "readTimeout": 30000,
+  "slaMs": 2000,
+  "retry": { "count": 5, "interval": 2000 },
+  "sslInsecure": false,
+  "credenciaisObrigatorias": true
+}

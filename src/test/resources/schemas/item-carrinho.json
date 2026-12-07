@@ -1,0 +1,5 @@
+{
+  "idProduto": "#string",
+  "quantidade": "#number? _ > 0",
+  "precoUnitario": "#number? _ > 0"
+}

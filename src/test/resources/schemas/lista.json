@@ -1,0 +1,6 @@
+{
+  "quantidade": "#number? _ >= 0",
+  "usuarios": "##array",
+  "produtos": "##array",
+  "carrinhos": "##array"
+}

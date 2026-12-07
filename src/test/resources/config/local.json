@@ -1,0 +1,10 @@
+{
+  "descricao": "Local: ServeRest na sua máquina (docker compose up -d serverest).",
+  "baseUrl": "http://localhost:3000",
+  "connectTimeout": 5000,
+  "readTimeout": 10000,
+  "slaMs": 1000,
+  "retry": { "count": 3, "interval": 500 },
+  "sslInsecure": false,
+  "credenciaisObrigatorias": false
+}

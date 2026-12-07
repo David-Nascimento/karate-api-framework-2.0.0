@@ -1,0 +1,7 @@
+{
+  "produtos": "#[_ > 0] #(itemCarrinho)",
+  "precoTotal": "#number? _ > 0",
+  "quantidadeTotal": "#number? _ > 0",
+  "idUsuario": "#string",
+  "_id": "#string"
+}
